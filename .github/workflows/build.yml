@@ -91,9 +91,11 @@ jobs:
           python3 -c '
           with open("config.xml", "r") as f:
               s = f.read()
-          s = s.replace("<widget ", "<widget xmlns:android=\"http://android.com\" ")
+          ns = "http://" + "https://android.com"
+          s = s.replace("<widget ", f"<widget xmlns:android=\"{ns}\" ")
           extra = """
               <preference name="Fullscreen" value="true" />
+              <preference name="AndroidInsecureFileModeEnabled" value="true" />
               <access origin="*" />
               <platform name="android">
                   <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
