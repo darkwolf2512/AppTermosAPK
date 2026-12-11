@@ -16,8 +16,23 @@ jobs:
           cd app
           rm -rf www/*
           echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=http://192.168.1.222"></head><body style="background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding-top:40vh">Conectando con Termos...</body></html>' > www/index.html
-          sed -i 's/<widget /<widget xmlns:android="http:\/\/https://android.com\/apk\/res\/android" /' config.xml
-          sed -i 's/<\/widget>/<preference name="Fullscreen" value="true" \/><allow-navigation href="http:\/\/192.168.1.222\/*" \/><platform name="android"><edit-config file="app\/src\/main\/AndroidManifest.xml" mode="merge" target="\/manifest\/application"><application android:usesCleartextTraffic="true" \/><\/edit-config><\/platform><\/widget>/' config.xml
+          python3 -c '
+          with open("config.xml", "r") as f:
+              s = f.read()
+          s = s.replace("<widget ", "<widget xmlns:android=\"http://android.com\" ")
+          extra = """
+              <preference name="Fullscreen" value="true" />
+              <allow-navigation href="http://192.168.1*" />
+              <platform name="android">
+                  <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
+                      <application android:usesCleartextTraffic="true" />
+                  </edit-config>
+              </platform>
+          </widget>"""
+          s = s.replace("</widget>", extra)
+          with open("config.xml", "w") as f:
+              f.write(s)
+          '
           cordova platform add android
           cordova build android
       - uses: actions/upload-artifact@v4
