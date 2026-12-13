@@ -9,7 +9,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Compilar App Futurista Centrada
+      - name: Compilar App Futurista Termica
         run: |
           npm install -g cordova
           cordova create app com.casa.termos "Control Termos"
@@ -36,8 +36,8 @@ jobs:
           .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--m);}
           .led{width:9px;height:9px;border-radius:50%;background:#334155;display:inline-block;margin-right:6px;}
           .led.act{background:var(--on);box-shadow:0 0 10px var(--on);}
-          .tmp{font-size:1.95rem;font-weight:800;margin:4px 0 10px;letter-spacing:-.5px;}
-          .sc{color:var(--sol);text-shadow:0 0 15px rgba(245,158,11,.3);}.ec{color:var(--ele);text-shadow:0 0 15px rgba(56,189,248,.3);}.er{color:var(--off);font-size:1.2rem;}
+          .tmp{font-size:1.95rem;font-weight:800;margin:4px 0 10px;letter-spacing:-.5px;transition:color .4s;}
+          .sc{color:var(--sol);}.ec{color:var(--ele);}.er{color:var(--off);font-size:1.2rem;}
           .bg{width:100%;height:8px;background:#060b19;border-radius:999px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(255,255,255,.08);}
           .fl{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#f59e0b,#ef4444);transition:width .6s;}
           .btn{width:100%;padding:13px 8px;border:none;border-radius:12px;font-size:.85rem;font-weight:800;letter-spacing:1px;color:#fff;text-transform:uppercase;}
@@ -46,11 +46,11 @@ jobs:
           .tv{font-weight:700;color:var(--t);}</style></head><body>
           <div class='hdr'><h1>Control de Termos</h1><span id='st' class='bdg'>● Sin conexión</span></div>
           <div class='sim'><svg viewBox='0 0 360 190' width='100%'>
-          <rect x='30' y='12' width='80' height='68' rx='16' fill='#0f172a' stroke='#f59e0b' stroke-width='2.5'/>
-          <text x='70' y='34' fill='#f59e0b' font-size='10' font-weight='bold' letter-spacing='1' text-anchor='middle'>SOLAR</text>
+          <rect id='boxS' x='30' y='12' width='80' height='68' rx='16' fill='#0f172a' stroke='#f59e0b' stroke-width='2.5'/>
+          <text id='lblS' x='70' y='34' fill='#f59e0b' font-size='10' font-weight='bold' letter-spacing='1' text-anchor='middle'>SOLAR</text>
           <text id='svgTS' x='70' y='58' fill='#fff' font-size='16' font-weight='bold' text-anchor='middle'>--.-°</text>
-          <rect x='250' y='12' width='80' height='68' rx='16' fill='#0f172a' stroke='#38bdf8' stroke-width='2.5'/>
-          <text x='290' y='34' fill='#38bdf8' font-size='10' font-weight='bold' letter-spacing='1' text-anchor='middle'>ELÉCTRICO</text>
+          <rect id='boxE' x='250' y='12' width='80' height='68' rx='16' fill='#0f172a' stroke='#38bdf8' stroke-width='2.5'/>
+          <text id='lblE' x='290' y='34' fill='#38bdf8' font-size='10' font-weight='bold' letter-spacing='1' text-anchor='middle'>ELÉCTRICO</text>
           <text id='svgTE' x='290' y='58' fill='#fff' font-size='16' font-weight='bold' text-anchor='middle'>--.-°</text>
           <path class='pipe' d='M 70 80 L 70 145 L 180 145'/><path class='pipe' d='M 290 80 L 290 145 L 180 145'/><path class='pipe' d='M 180 145 L 180 176'/>
           <path id='fS' d='M 70 80 L 70 145 L 180 145' fill='none' stroke='#f59e0b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-dasharray='8 12' opacity='0'><animate attributeName='stroke-dashoffset' from='20' to='0' dur='0.6s' repeatCount='indefinite'/></path>
@@ -64,14 +64,29 @@ jobs:
           <div class='tmr'><div style='display:flex;justify-content:space-between;'><span>⏱️ APAGADO AUTOMÁTICO</span><span id='tm' class='tv'>En reposo (90 min)</span></div><div class='bg' style='margin:0;height:6px;'><div id='bT' class='fl' style='background:linear-gradient(90deg,#10b981,#f59e0b);width:0%;'></div></div></div>
           <script>
           const IP = 'http://192.168.1.222';
+          function colTemp(t){
+            if(t < 35) return '#38bdf8';
+            if(t <= 45) return '#f59e0b';
+            return '#ef4444';
+          }
           function ap(d){
             const st=document.getElementById('st');st.textContent='● SISTEMA EN LÍNEA';st.className='bdg ok';
             const ts=document.getElementById('tS'),bs=document.getElementById('bS'),sts=document.getElementById('svgTS');
             if(d.tempSolar<=-100){ts.textContent='Error';ts.className='tmp er';sts.textContent='ERR';bs.style.width='0%';}
-            else{ts.innerHTML=d.tempSolar.toFixed(1)+' &deg;C';ts.className='tmp sc';sts.textContent=d.tempSolar.toFixed(1)+'°';bs.style.width=Math.min(100,Math.max(0,((d.tempSolar-10)/70)*100))+'%';}
+            else{
+              const cS=colTemp(d.tempSolar);
+              ts.innerHTML=d.tempSolar.toFixed(1)+' &deg;C';ts.className='tmp';ts.style.color=cS;
+              sts.textContent=d.tempSolar.toFixed(1)+'°';bs.style.width=Math.min(100,Math.max(0,((d.tempSolar-10)/70)*100))+'%';
+              document.getElementById('boxS').setAttribute('stroke',cS);document.getElementById('lblS').setAttribute('fill',cS);document.getElementById('fS').setAttribute('stroke',cS);
+            }
             const te=document.getElementById('tE'),be=document.getElementById('bE'),ste=document.getElementById('svgTE');
             if(d.tempElect<=-100){te.textContent='Error';te.className='tmp er';ste.textContent='ERR';be.style.width='0%';}
-            else{te.innerHTML=d.tempElect.toFixed(1)+' &deg;C';te.className='tmp ec';ste.textContent=d.tempElect.toFixed(1)+'°';be.style.width=Math.min(100,Math.max(0,((d.tempElect-10)/70)*100))+'%';}
+            else{
+              const cE=colTemp(d.tempElect);
+              te.innerHTML=d.tempElect.toFixed(1)+' &deg;C';te.className='tmp';te.style.color=cE;
+              ste.textContent=d.tempElect.toFixed(1)+'°';be.style.width=Math.min(100,Math.max(0,((d.tempElect-10)/70)*100))+'%';
+              document.getElementById('boxE').setAttribute('stroke',cE);document.getElementById('lblE').setAttribute('fill',cE);document.getElementById('fE').setAttribute('stroke',cE);
+            }
             document.getElementById('cS').className=d.solarOn?'crd sol-act':'crd';
             document.getElementById('lS').className=d.solarOn?'led act':'led';document.getElementById('fS').setAttribute('opacity',d.solarOn?'1':'0');
             const vs=document.getElementById('vS');vs.style.transform=d.solarOn?'rotate(0deg)':'rotate(90deg)';vs.firstChild.setAttribute('fill',d.solarOn?'#10b981':'#ef4444');
